@@ -1,6 +1,6 @@
 # KotlinDiscordBot
 
-Discord에서 빗썸 시세로 모의 거래를 하고, PUBG 팀 전적을 조회하고, Gemma에 질문할 수 있는 Kotlin 봇입니다. Spring Boot가 JDA 클라이언트와 자산 평가 작업을 함께 실행합니다.
+Discord에서 모의 거래를 하고, PUBG 팀 전적을 조회하고, 로컬 llm에 질문할 수 있는 Kotlin 봇입니다. Spring Boot가 JDA 클라이언트와 자산 평가 작업을 함께 실행합니다.
 
 **모의 거래에는 가상 잔액을 사용합니다.** 빗썸에서 시세를 조회하며 실제 거래소에 주문을 보내지 않습니다.
 
