@@ -13,6 +13,10 @@ import jakarta.persistence.OneToOne
 import jakarta.persistence.Table
 import jakarta.persistence.UniqueConstraint
 
+/**
+ * 회원 한 명과 PUBG 검색용 이름 하나를 연결한다.
+ * `member_id`와 `player_id`에 각각 유일성 제약을 선언해 회원과 이름의 중복 연결을 제한한다.
+ */
 @Entity
 @Table(
     name = "pubgplays",

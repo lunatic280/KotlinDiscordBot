@@ -10,6 +10,10 @@ import jakarta.persistence.Table
 import jakarta.persistence.UniqueConstraint
 import java.time.LocalDate
 
+/**
+ * Discord 계정 하나에 대응하는 회원이다. 길드별로 닉네임이 달라도 [userId]는 하나의 회원을 가리킨다.
+ * [id]는 지갑 등 다른 엔티티가 이 회원을 참조할 때 쓰는 DB 기본 키다.
+ */
 @Entity
 @Table(
     name = "members",
@@ -92,6 +96,7 @@ class Member(
     }
 
     // 현재 멤버 값을 기반으로 새 엔티티 인스턴스를 만드는 함수입니다.
+    // 기존 ID까지 복사하므로 새 회원을 등록할 때는 create를 사용한다.
     fun toEntity(): Member{
         return Member(
             id = this.id,

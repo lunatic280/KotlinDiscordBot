@@ -1,5 +1,6 @@
 spring:
   main:
+    # Discord 이벤트로 명령을 받으므로 이 예제에서는 내장 HTTP 서버를 띄우지 않는다.
     web-application-type: none
 
   application:
@@ -13,20 +14,24 @@ spring:
     hikari:
       maximum-pool-size: ${DB_MAX_POOL_SIZE:5}
       minimum-idle: ${DB_MIN_IDLE:1}
+      # 풀에서 커넥션을 빌릴 때 기다리는 최대 시간이다. 아래 세 시간 설정의 단위는 밀리초다.
       connection-timeout: ${DB_CONNECTION_TIMEOUT_MS:10000}
       keepalive-time: ${DB_KEEPALIVE_TIME_MS:120000}
       max-lifetime: ${DB_MAX_LIFETIME_MS:1800000}
 
   jpa:
     hibernate:
+      # 기본값 validate는 기동 시 기존 스키마를 확인하므로 테이블을 미리 준비해야 한다.
       ddl-auto: ${DDL_AUTO:validate}
     show-sql: ${SHOW_SQL:false}
     open-in-view: false
 
 discord:
   token: ${DISCORD_TOKEN:}
+  # 비워 두면 전역으로 등록한다. 지정한 길드를 찾지 못하면 해당 명령 갱신을 건너뛴다.
   guild-id: ${DISCORD_GUILD_ID:}
 
+# 현재 JdaConfig는 인텐트를 코드에서 지정하며 아래 두 섹션의 값을 읽지 않는다.
 jda:
   intents: ${JDA_INTENTS:}
 
@@ -38,6 +43,7 @@ pubg:
   api-key: ${PUBG_API_KEY:}
 
 gemma:
+  # GemmaService는 모델 요청을 구독할 때 키가 비어 있는지 검사한다.
   api-key: ${GEMMA_API_KEY:}
   base-url: ${GEMMA_BASE_URL:https://generativelanguage.googleapis.com}
   system-prompt: ${GEMMA_SYSTEM_PROMPT:너는 Discord 봇에서 동작하는 한국어 AI 어시스턴트입니다. 답변은 간결하고 정확하게 한국어로 작성하세요.}

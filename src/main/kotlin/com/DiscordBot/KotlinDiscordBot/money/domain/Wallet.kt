@@ -13,6 +13,10 @@ import jakarta.persistence.OneToOne
 import jakarta.persistence.Table
 import jakarta.persistence.UniqueConstraint
 
+/**
+ * 회원 한 명당 하나씩 생성하는 모의 투자 지갑이다.
+ * 매매할 때는 현금만 바뀌고, 총재산은 [updateTotalWealth]를 호출할 때 다시 계산한다.
+ */
 @Entity
 @Table(
     name = "wallets",
@@ -51,13 +55,24 @@ class Wallet(
     // 현재 보유 현금 값을 반환하는 함수입니다.
     fun getCash(): Long = cash
 
-    // 지갑 현금을 지정 금액만큼 증가시키는 함수입니다.
+    /**
+     * 지갑 현금을 지정 금액만큼 증가시키는 함수입니다.
+     * 0원 입금은 허용하며, 덧셈이 실패하면 기존 잔액을 유지합니다.
+     *
+     * @throws IllegalArgumentException 금액이 음수인 경우
+     * @throws ArithmeticException 입금 후 잔액이 `Long` 범위를 벗어나는 경우
+     */
     fun addCash(amount: Long) {
         require(amount >= 0) { "amount must be >= 0" }
         cash = Math.addExact(cash, amount)
     }
 
-    // 지갑 현금을 지정 금액만큼 차감하는 함수입니다.
+    /**
+     * 지갑 현금을 지정 금액만큼 차감하는 함수입니다.
+     * 0원부터 보유 현금 전액까지 출금할 수 있습니다.
+     *
+     * @throws IllegalArgumentException 금액이 음수이거나 보유 현금을 초과하는 경우
+     */
     fun subtractCash(amount: Long) {
         require(amount >= 0) { "amount must be >= 0" }
         require(cash >= amount) { "insufficient cash" }
@@ -69,7 +84,11 @@ class Wallet(
     fun getCoinValue() = totalWealth - cash
     // 현재 총재산 값을 반환하는 함수입니다.
     fun getTotalWealth(): Long = totalWealth
-    // 코인 평가액을 반영해 총재산을 갱신하는 함수입니다.
+    /**
+     * 코인 평가액을 반영해 총재산을 갱신하는 함수입니다.
+     *
+     * @param coinValue 보유 코인 전체의 평가액. 전량 매도 후에는 0
+     */
     fun updateTotalWealth(coinValue: Long) {
         totalWealth = this.cash + coinValue
     }

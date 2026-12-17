@@ -4,6 +4,10 @@ import com.DiscordBot.KotlinDiscordBot.pubg.domain.PubgPlayers
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.stereotype.Repository
 
+/**
+ * Discord 사용자 ID로 회원의 PUBG 연결을 찾고, 입력한 이름으로 기존 등록 여부를 검사한다.
+ * [findByMember_UserId]의 반환형은 해당 회원의 등록 정보가 존재한다는 전제를 둔다.
+ */
 @Repository
 interface PubgRepository : JpaRepository<PubgPlayers, Long> {
 

@@ -18,6 +18,10 @@ import java.awt.Color
 import java.text.NumberFormat
 import java.util.Locale
 
+/**
+ * 등록된 회원의 모의 지갑에서 한글 이름으로 선택한 코인을 매수한다.
+ * `count`는 문자열 옵션이므로 양의 `Long`으로 변환할 수 있을 때만 시세를 요청한다.
+ */
 @Component
 class BuyCommand(
     private val memberService: MemberService,
@@ -80,12 +84,14 @@ class BuyCommand(
         val member = memberService.getMember(userId)
         val formatter = NumberFormat.getNumberInstance(Locale.KOREA)
 
+        // 초기 응답을 큐에 넣고 전송 완료를 기다리지 않은 채 시세를 구독한다.
         event.deferReply().queue()
         coinService.getCoin(market)
             .timeout(Duration.ofSeconds(10))
             .subscribe(
                 { dto ->
                     try {
+                        // 10초 제한은 시세 수신까지 적용된다. DB 거래는 가격을 받은 뒤 시작한다.
                         val result = coinService.buyCoin(
                             dto = member,
                             market = market,

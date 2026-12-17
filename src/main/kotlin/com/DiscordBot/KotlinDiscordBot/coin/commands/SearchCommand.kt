@@ -19,6 +19,10 @@ import java.time.Duration
 import java.time.Instant
 import java.util.concurrent.TimeoutException
 
+/**
+ * 회원 등록 없이 한글 코인명으로 시세를 조회한다.
+ * 입력 오류는 요청자에게만 알리고, 시세 조회 실패는 지연 응답의 원문을 편집해 알린다.
+ */
 @Component
 class SearchCommand(
     private val coinService: CoinService,
@@ -45,6 +49,7 @@ class SearchCommand(
             .timeout(Duration.ofSeconds(10))
             .subscribe(
                 { dto ->
+                    // 등락 방향과 등락률은 응답에서 서로 다른 필드를 사용해 결정한다.
                     val change = Change.fromApi(dto.change)
                     val pct = dto.showRate()
 

@@ -11,6 +11,7 @@ import tools.jackson.databind.JsonNode
 import tools.jackson.databind.ObjectMapper
 import java.util.Locale
 
+/** 질문 하나를 모델에 보내고, 표시할 답변과 요청 단계별 측정값을 함께 제공한다. */
 @Service
 class GemmaService(
     webClientBuilder: WebClient.Builder,
@@ -28,6 +29,14 @@ class GemmaService(
         .defaultHeader(HttpHeaders.CONTENT_TYPE, "application/json")
         .build()
 
+    /**
+     * 구독할 때마다 입력을 검증하고 새로운 요청과 측정 기록을 만든다.
+     * API 키나 질문이 비어 있으면 `IllegalArgumentException`을 오류 신호로 전달한다.
+     * 기본 모델이 HTTP 503을 반환하면 같은 JSON으로 대체 모델을 한 번 호출한다.
+     *
+     * @param requestId 한 질문의 Discord 처리 로그와 모델별 호출 로그를 연결하는 값
+     * @return 답변과 처리 시간을 담은 [GemmaResult]를 발행한다. HTTP 본문 없이 완료되면 결과도 비어 있다.
+     */
     fun generateText(prompt: String, requestId: String): Mono<GemmaResult> {
         return Mono.defer {
             val serviceStartedAt = System.nanoTime()
@@ -107,6 +116,10 @@ class GemmaService(
         }
     }
 
+    /**
+     * 모델 한 개에 요청하고 응답 본문을 JSON으로 해석한다.
+     * 성공과 실패를 모두 기록하므로 대체 모델을 쓰더라도 첫 시도의 소요 시간을 확인할 수 있다.
+     */
     private fun callModel(
         model: String,
         apiKey: String,
@@ -160,6 +173,10 @@ class GemmaService(
         }
     }
 
+    /**
+     * 첫 번째 후보에서 `thought`가 참인 조각과 빈 텍스트를 제외하고 나머지를 줄바꿈으로 연결한다.
+     * 본문 구조가 없거나 표시할 텍스트가 없으면 각각에 맞는 안내 문구를 반환한다.
+     */
     private fun extractText(root: JsonNode): String {
         val parts = root["candidates"]
             ?.get(0)

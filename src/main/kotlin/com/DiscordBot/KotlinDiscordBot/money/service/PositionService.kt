@@ -6,6 +6,7 @@ import com.DiscordBot.KotlinDiscordBot.money.repository.WalletRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
+/** 지갑 PK에 속한 포지션을 보유 목록으로 변환한다. 전량 매도해 남은 포지션이 없으면 빈 목록을 반환한다. */
 @Service
 @Transactional(readOnly = true)
 class PositionService(

@@ -15,6 +15,7 @@ import java.awt.Color
 import java.text.NumberFormat
 import java.util.Locale
 
+/** 요청자의 Discord ID로 지갑을 찾고, 지갑 PK로 보유 종목과 수량을 조회해 함께 표시한다. */
 @Component
 class MyWealthCommand(
     private val memberService: MemberService,
@@ -54,6 +55,7 @@ class MyWealthCommand(
         val listPosition = positionService.getPositionMarketList(wallet.id!!)
 
         val formatter = NumberFormat.getNumberInstance(Locale.KOREA)
+        // 거래 직후에는 현금만 바뀌므로 다음 평가 전까지 이 차액은 실제 보유 코인의 시가와 다를 수 있다.
         val coinValue = wallet.totalWealth - wallet.cash
 
         val embed = EmbedBuilder()

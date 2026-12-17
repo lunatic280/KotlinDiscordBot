@@ -12,6 +12,9 @@ import java.awt.Color
 import java.text.NumberFormat
 import java.util.Locale
 
+/**
+ * 전체 지갑의 총재산 순위를 표시한다. 현재 길드는 순위에 오른 사용자의 표시 이름을 찾을 때만 쓴다.
+ */
 @Component
 class RankingCommand(
     private val walletService: WalletService
@@ -45,6 +48,7 @@ class RankingCommand(
                 3 -> ":third_place:"
                 else -> "**$rank.**"
             }
+            // 길드가 없거나 멤버를 찾지 못해도 해당 지갑의 순위와 총재산은 유지한다.
             val memberName = guild?.getMemberById(wallet.memberId)?.effectiveName ?: "Unknown"
             val totalFormatted = formatter.format(wallet.totalWealth)
             "$medal $memberName - ${totalFormatted}원"

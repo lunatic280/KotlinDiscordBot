@@ -1,5 +1,10 @@
 package com.DiscordBot.KotlinDiscordBot.coin.util
 
+/**
+ * 봇이 인식하는 마켓 코드와 한글·영문 이름을 모아 둔 목록이다.
+ * 조회 값이 정확히 일치하지 않으면 `null`을 반환한다. 이름이 겹치면 선언 순서가 우선한다.
+ * 예를 들어 `이더리움`을 입력하면 [BTC_ETH]보다 앞에 있는 [KRW_ETH]를 선택한다.
+ */
 enum class Market(
     val code: String,
     val koreanName: String,
