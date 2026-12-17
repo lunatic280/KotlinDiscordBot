@@ -7,6 +7,7 @@ import net.dv8tion.jda.api.EmbedBuilder
 import org.springframework.stereotype.Component
 import java.awt.Color
 
+/** PUBG 매치 응답에서 대상 팀의 기록을 추출하고 두 전적 검색 명령이 공유할 임베드를 구성합니다. */
 @Component
 class PubgUtils {
 
@@ -53,6 +54,7 @@ class PubgUtils {
         // 소속 팀의 참가자 ID를 participantsById와 연결하여 팀원 상세 정보를 가져옵니다.
         val myTeamMembers = myRoster["relationships"]["participants"]["data"]
             .map { it["id"].asText() }
+            // 상세 정보가 누락된 참가자는 명단과 팀 피해량 합계에서 모두 제외합니다.
             .mapNotNull { participantsById[it] }
 
         // PUBG API의 참가자 JSON에서 화면에 사용할 이름, 피해량, 처치 수만 추출합니다.
@@ -75,6 +77,10 @@ class PubgUtils {
         )
     }
 
+    /**
+     * 피해량이 높은 팀원부터 표시합니다. 팀 합계는 소수점을 버리고 개인 피해량은 소수 첫째 자리까지 표시합니다.
+     * 임베드의 최종 생성과 Discord 전송은 각 명령에서 담당합니다.
+     */
     fun makeGraphEmbed(result: PubgTeamMatchSummary): EmbedBuilder {
         val embed = EmbedBuilder()
             .setColor(Color.BLUE)

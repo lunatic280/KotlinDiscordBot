@@ -1,5 +1,9 @@
 package com.DiscordBot.KotlinDiscordBot.coin.util
 
+/**
+ * 빗썸 등락 방향을 Discord 임베드의 색상과 한글 라벨에 연결한다.
+ * [fromApi]는 대소문자를 구분하지 않으며 누락되거나 모르는 코드는 [EVEN]으로 표시한다.
+ */
 enum class Change(
     val code: String,
     val color: Int,
@@ -35,9 +39,12 @@ enum class Change(
             entries.firstOrNull { it.code.equals(value, ignoreCase = true) } ?: EVEN
     }
 
-    // 변화 방향과 퍼센트 값을 Discord 메시지에 표시할 라벨로 만드는 함수입니다.
-    /** 예) "🔴 ▲ 상승 (+1.23%)" */
+    /**
+     * 변화 방향과 퍼센트 값을 Discord 메시지에 표시할 라벨로 만드는 함수입니다.
+     * 예) "🔴 ▲ 상승 (+1.23%)"
+     */
     fun labelWithPct(pct: Double?): String {
+        // 등락률을 계산할 수 없을 때는 부호 없는 0.00%를 표시한다.
         val pctLabel = pct?.let { formatSignedPct(it) } ?: "0.00%"
         return "$emoji $arrow $ko ($pctLabel)"
     }

@@ -17,6 +17,7 @@ import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.TimeoutException
 
+/** [GemmaService]의 답변을 Discord 임베드에 담고 요청 ID로 모델 호출과 전송 시간을 연결한다. */
 @Component
 class AskGeminiCommand(
     private val geminiService: GemmaService
@@ -26,6 +27,10 @@ class AskGeminiCommand(
     override val name: String = "askgemini"
     override val description: String = "AskGemini"
 
+    /**
+     * 빈 질문에는 호출자에게만 즉시 답하고, 유효한 질문은 응답 유예에 성공한 뒤 처리한다.
+     * 모델의 답변은 최대 4,000자까지 임베드에 담고, 오류 메시지는 hook에 비공개 전송을 요청한다.
+     */
     override fun handle(event: SlashCommandInteractionEvent) {
         val commandStartedAt = System.nanoTime()
         val requestId = UUID.randomUUID().toString().take(8)
@@ -44,6 +49,7 @@ class AskGeminiCommand(
                 val discordDeferMs = elapsedMs(deferStartedAt)
                 val serviceObservedStartedAt = System.nanoTime()
 
+                // 기본 모델과 대체 모델 호출이 30초를 공유한다. Discord 응답 유예와 전송 시간은 별도로 측정한다.
                 geminiService.generateText(prompt, requestId)
                     .timeout(Duration.ofSeconds(30))
                     .subscribe(
@@ -70,6 +76,7 @@ class AskGeminiCommand(
                             event.hook.sendMessageEmbeds(embed).queue(
                                 {
                                     val discordSendMs = elapsedMs(discordSendStartedAt)
+                                    // 성공 경로에서는 Discord가 전송을 확인한 시점까지 전체 처리 시간에 포함한다.
                                     val endToEndMs = elapsedMs(commandStartedAt)
 
                                     log.info(
@@ -137,6 +144,7 @@ class AskGeminiCommand(
         )
     }
 
+    /** 한국어로 표시되는 `제미나이질문`의 기본 명령 이름은 `askgemini`, 필수 질문 옵션은 `prompt`다. */
     override fun getCommandData(): SlashCommandData {
         return Commands.slash(name, description)
             .setNameLocalization(DiscordLocale.KOREAN, "제미나이질문")

@@ -18,6 +18,10 @@ import java.time.Duration
 import java.util.Locale
 import java.util.concurrent.TimeoutException
 
+/**
+ * 등록된 회원이 지정한 수량을 최근 체결가로 모의 매도한다.
+ * 명령에서 양의 정수인지 검사하고 실제 보유 수량은 [CoinService.sellCoin]에서 확인한다.
+ */
 @Component
 class SellCommand(
     private val memberService: MemberService,
@@ -81,6 +85,7 @@ class SellCommand(
         val member = memberService.getMember(userId)
         val formatter = NumberFormat.getNumberInstance(Locale.KOREA)
 
+        // 초기 응답을 큐에 넣은 뒤 시세를 구독하고 매도 결과는 hook으로 보낸다.
         event.deferReply().queue()
 
         coinService.getCoin(market)
@@ -95,6 +100,7 @@ class SellCommand(
                             cost = dto.trade_price
                         )
 
+                        // 임베드의 ‘총 수익’은 매수 원가를 빼기 전의 매도 대금이다.
                         val totalRevenue = dto.trade_price * count
 
                         val embed = EmbedBuilder()

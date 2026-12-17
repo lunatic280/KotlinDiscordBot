@@ -17,6 +17,10 @@ import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.reactive.function.client.WebClient
 import reactor.core.publisher.Mono
 
+/**
+ * 회원별 PUBG 이름은 DB에 저장하고, 플레이어와 경기 기록은 Steam 샤드에서 조회한다.
+ * 세 조회 메서드는 `block()`으로 응답을 기다리며, 본문 없이 완료되면 `IllegalStateException`을 던진다.
+ */
 @Service
 class PubgService(
     private val webClientBuilder: WebClient.Builder,
@@ -92,7 +96,15 @@ class PubgService(
             .block() ?: error("Empty response from PUBG API")
     }
 
-    // Discord 사용자와 PUBG 플레이어 ID를 연결해 저장하는 등록 함수입니다.
+    /**
+     * Discord 사용자와 PUBG 플레이어 ID를 연결해 저장하는 등록 함수입니다.
+     *
+     * 등록 전에 플레이어 이름만 중복 검사합니다. 한 회원이 다른 이름을 추가로 등록하는 경우는
+     * [PubgPlayers]에 선언한 `member_id` 유일성 제약에 맡깁니다.
+     *
+     * @param playerId 이후 플레이어 이름 필터로 조회할 값
+     * @throws EntityExistsException 같은 플레이어 이름을 사전 조회에서 찾은 경우
+     */
     @Transactional
     fun registrationPlayer(userId: String, playerId: String): PubgPlayers {
         log.info("registrationPlayer() called. userId={}, playerId={}", userId, playerId)
@@ -118,6 +130,13 @@ class PubgService(
         }
     }
 
+    /**
+     * 첫 번째 플레이어의 매치 목록에서 맨 앞 항목을 최근 경기로 간주하고 팀 기록을 추출한다.
+     *
+     * @return 대상 팀의 경기 요약. 매치 목록이 없거나 비었거나 첫 매치 ID가 공백일 때는 `null`
+     * @throws IllegalArgumentException 플레이어 검색 결과 배열이 비어 있을 때
+     * @throws NoSuchElementException 매치 상세에서 이름이 일치하는 참가자 또는 그 소속 팀을 찾지 못했을 때
+     */
     fun getMyLatestTeamSummary(playerName: String): PubgTeamMatchSummary? {
         log.info("getMyLatestTeamSummary() called. playerName={}", playerName)
         val playerResponse = getPlayersByName(playerName)

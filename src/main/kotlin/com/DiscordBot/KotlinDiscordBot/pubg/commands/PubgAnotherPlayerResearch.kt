@@ -15,6 +15,7 @@ import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData
 import org.springframework.stereotype.Component
 import java.awt.Color
 
+/** 회원 등록 여부와 관계없이 입력한 플레이어 이름으로 PUBG 전적을 검색한다. */
 @Component
 class PubgAnotherPlayerResearch(
     private val pubgService: PubgService,
@@ -25,6 +26,10 @@ class PubgAnotherPlayerResearch(
     override val name: String = "battlegroundanotherplayersearch"
     override val description: String = "research another player match"
 
+    /**
+     * 첫 검색 결과의 플레이어 이름을 기준으로 같은 팀의 최근 경기 기록을 공개한다.
+     * 입력이 비었거나 최근 매치가 없다는 안내는 호출자에게만 보낸다.
+     */
     override fun handle(event: SlashCommandInteractionEvent) {
         val inputAnotherPlayer = event.getOption("player")?.asString?.trim()
 
@@ -40,6 +45,7 @@ class PubgAnotherPlayerResearch(
         log.info("PlayerRoot $playerRoot")
         val playerName = playerRoot["data"][0]["attributes"]["name"].asText()
         log.info("playerName: $playerName")
+        // 요약 서비스도 플레이어 정보를 요청하므로 매치 상세 조회 전까지 이름 검색이 두 번 발생한다.
         val result = pubgService.getMyLatestTeamSummary(playerName)
 
         if (result == null) {
@@ -54,6 +60,7 @@ class PubgAnotherPlayerResearch(
             .queue()
     }
 
+    /** 명령에 표시되는 `플레이어이름`은 [handle]에서 `player` 키로 읽는 필수 문자열 옵션이다. */
     override fun getCommandData(): SlashCommandData {
         return Commands.slash(name, description)
             .setNameLocalization(DiscordLocale.KOREAN, "다른사용자검색")

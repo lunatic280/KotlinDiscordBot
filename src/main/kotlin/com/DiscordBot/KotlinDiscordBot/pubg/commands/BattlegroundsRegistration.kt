@@ -13,6 +13,10 @@ import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 
+/**
+ * 회원의 Discord 계정에 PUBG 검색용 이름을 연결한다.
+ * `playerid` 옵션으로 받은 값은 이후 Steam 서버의 플레이어 이름 필터에 사용한다.
+ */
 @Component
 class BattlegroundsRegistration(
     private val memberService: MemberService,
@@ -42,6 +46,7 @@ class BattlegroundsRegistration(
         }
 
         try {
+            // 회원과 이름의 연결만 저장한다. 실제 PUBG 계정 조회는 전적 검색 시점에 이뤄진다.
             pubgService.registrationPlayer(userId, inputPlayerId)
             log.info("pubgregistration success. userId={}, playerId={}", userId, inputPlayerId)
             event.reply("PUBG player ID registered.").setEphemeral(true).queue()

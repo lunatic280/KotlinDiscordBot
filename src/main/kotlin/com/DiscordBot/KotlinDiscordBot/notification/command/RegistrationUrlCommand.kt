@@ -9,11 +9,13 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData
 import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData
 import org.springframework.stereotype.Component
 
+/** 주소 등록 기능을 구현하기 전까지 입력에 따라 안내 문구만 제공한다. */
 @Component
 class RegistrationUrlCommand : SlashCommand {
     override val name: String = "registrationurl"
     override val description: String = "registration url"
 
+    /** 빈 입력과 미구현 안내를 구분해 요청자에게만 답한다. 입력한 주소에 접속하거나 저장하지 않는다. */
     override fun handle(event: SlashCommandInteractionEvent) {
         val input = event.getOption("url")?.asString?.trim()
         if (input.isNullOrBlank()) {
@@ -23,6 +25,7 @@ class RegistrationUrlCommand : SlashCommand {
         event.reply("URL 등록 기능은 아직 구현 중입니다.").setEphemeral(true).queue()
     }
 
+    /** 필수 문자열 옵션도 공백만 들어올 수 있어 [handle]에서 내용을 다시 확인한다. */
     override fun getCommandData(): SlashCommandData {
         return Commands.slash(name, description)
             .setNameLocalization(DiscordLocale.KOREAN, "주소등록")

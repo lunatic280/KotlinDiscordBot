@@ -5,6 +5,7 @@ import net.dv8tion.jda.api.interactions.commands.build.Commands
 import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData
 import org.springframework.stereotype.Component
 
+/** DB나 외부 시세 API를 거치지 않고 Discord 명령 수신부터 응답까지 확인하는 명령이다. */
 @Component
 class PingCommand: SlashCommand {
     override val name = "ping"

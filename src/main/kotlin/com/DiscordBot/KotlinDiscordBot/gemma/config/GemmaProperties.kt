@@ -2,6 +2,12 @@ package com.DiscordBot.KotlinDiscordBot.gemma.config
 
 import org.springframework.boot.context.properties.ConfigurationProperties
 
+/**
+ * 모델 요청에 사용할 API 접속 정보와 공통 지시문을 `gemma` 설정에서 읽는다.
+ *
+ * @property apiKey 빈 값으로도 설정 객체를 만들 수 있지만 요청을 구독할 때 키를 검사한다.
+ * @property systemPrompt 앞뒤 공백을 제거한 값이 비어 있으면 요청에서 `system_instruction`을 생략한다.
+ */
 @ConfigurationProperties(prefix = "gemma")
 data class GemmaProperties(
     val apiKey: String = "",

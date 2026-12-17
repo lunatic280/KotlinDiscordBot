@@ -14,6 +14,7 @@ import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import java.awt.Color
 
+/** 명령을 호출한 회원이 미리 등록한 PUBG 이름으로 최근 경기의 팀 전적을 조회한다. */
 @Component
 class BattleGroundRecordResearch(
     private val memberService: MemberService,
@@ -25,7 +26,10 @@ class BattleGroundRecordResearch(
     override val name: String = "battlegroundrecordresearch"
     override val description: String = "research match information"
 
-    // 배틀그라운드 최근 매치 조회 명령의 등록 여부를 확인하고 현재 구현 상태를 안내하는 함수입니다.
+    /**
+     * 회원 여부를 확인한 뒤 등록된 이름으로 PUBG API를 조회한다.
+     * 미가입·매치 없음 안내는 호출자만 볼 수 있고, 조회한 팀 전적은 공개한다.
+     */
     override fun handle(event: SlashCommandInteractionEvent) {
         val userId = event.user.idLong
         val existUser = memberService.existsMember(userId.toString())
@@ -34,10 +38,12 @@ class BattleGroundRecordResearch(
             event.reply("등록이 필요합니다").setEphemeral(true).queue()
             return
         }
+        // 회원 가입과 PUBG 이름 등록은 별개다. 여기부터는 해당 회원의 PUBG 연결 정보가 필요하다.
         val playerResponse = pubgService.getPlayersInfo(userId.toString())
         log.info("findUserName: $playerResponse")
         val playerRoot = objectMapper.readTree(playerResponse)
         log.info("findPlayerRoot: $playerRoot")
+        // 매치의 참가자 이름과 정확히 대조할 수 있도록 API가 돌려준 이름을 사용한다.
         val playerName = playerRoot["data"][0]["attributes"]["name"].asText()
         log.info("playerName: $playerName")
         val result = pubgService.getMyLatestTeamSummary(playerName)

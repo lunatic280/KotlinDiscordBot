@@ -9,6 +9,10 @@ import net.dv8tion.jda.api.interactions.commands.build.Commands
 import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData
 import org.springframework.stereotype.Component
 
+/**
+ * 명령을 보낸 Discord 계정으로 회원 등록을 요청하고 결과는 요청자에게만 보여 준다.
+ * 길드가 달라도 같은 계정이면 기존 등록으로 처리한다.
+ */
 @Component
 class MemberRegistrationCommand(
     private val memberService: MemberService
@@ -23,6 +27,7 @@ class MemberRegistrationCommand(
 
         val userId = user.idLong
         val username = user.name
+        // 길드 멤버 정보가 없는 이벤트에서도 등록할 수 있도록 계정 이름을 대체값으로 쓴다.
         val nickname = member?.effectiveName ?: username
 
         val memberCreateDto = MemberCreateDto(

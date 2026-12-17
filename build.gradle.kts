@@ -46,6 +46,7 @@ dependencies {
 	implementation("org.apache.poi:poi-ooxml:5.2.5")
 	implementation("dev.arbjerg:lavaplayer:2.2.6")
 	implementation("dev.lavalink.youtube:v2:$youtubeSourceVersion")
+	// JDA 음성 세션의 어댑터, JNI 구현, 운영체제별 네이티브 라이브러리를 같은 버전으로 맞춘다.
 	implementation("moe.kyokobot.libdave:adapter-jda:$libdaveVersion")
 	implementation("moe.kyokobot.libdave:impl-jni:$libdaveVersion")
 	runtimeOnly("moe.kyokobot.libdave:natives-linux-aarch64:$libdaveVersion")
@@ -64,6 +65,7 @@ kotlin {
 	}
 }
 
+// Hibernate가 프록시로 상속할 수 있도록 JPA 타입의 final 제한을 해제한다.
 allOpen {
 	annotation("jakarta.persistence.Entity")
 	annotation("jakarta.persistence.MappedSuperclass")

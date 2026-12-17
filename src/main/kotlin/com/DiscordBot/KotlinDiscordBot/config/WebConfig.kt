@@ -4,6 +4,11 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.web.reactive.function.client.WebClient
 
+/**
+ * 시세 조회에는 빗썸용 [WebClient]를 제공하고 PUBG와 Gemma에는 빌더를 제공한다.
+ * 같은 빌더 빈의 설정을 바꾸므로 생성 순서에 따라 뒤에 만든 클라이언트가
+ * 다른 API의 기본 헤더까지 이어받을 수 있다.
+ */
 @Configuration
 class WebConfig {
 

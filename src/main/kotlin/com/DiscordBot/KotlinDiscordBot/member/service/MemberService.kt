@@ -10,6 +10,10 @@ import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
+/**
+ * 회원 조회는 읽기 전용으로 처리하고 [memberRegistration]은 회원과 기본 지갑을
+ * 같은 쓰기 트랜잭션에서 저장한다.
+ */
 @Service
 @Transactional(readOnly = true)
 class MemberService(
@@ -33,9 +37,14 @@ class MemberService(
     }
 
 
-    // 새 멤버를 등록하고 기본 지갑을 함께 생성하는 함수입니다.
+    /**
+     * 새 멤버를 등록하고 기본 지갑을 함께 생성하는 함수입니다.
+     *
+     * @return 사전 조회에서 이미 등록된 계정이면 `null`, 새로 등록하면 저장된 회원 정보
+     */
     @Transactional
     fun memberRegistration(memberCreateDto: MemberCreateDto): MemberDto? {
+        // 동시에 들어온 요청은 이 검사를 함께 통과할 수 있어 최종 중복 방지는 user_id 고유 제약에 의존한다.
         if (memberRepository.existsByUserId(memberCreateDto.userId)) {
             log.info("memberRegistration() -> null 반환")
             return null
