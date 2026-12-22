@@ -28,19 +28,29 @@ Discord에서 모의 거래를 하고, PUBG 팀 전적을 조회하고, 로컬 l
 | `/내매치검색` | `/battlegroundrecordresearch` | 없음 | 미리 연결한 플레이어의 최근 경기 팀 기록을 표시합니다. |
 | `/다른사용자검색` | `/battlegroundanotherplayersearch` | `player` | 회원 등록 없이 플레이어 이름으로 팀 기록을 조회합니다. |
 | `/제미나이질문` | `/askgemini` | `prompt` | 질문을 Gemma에 전송하고 답변을 최대 4,000자까지 표시합니다. |
+| `/올라마질문` | `/askollama` | `prompt` | Ollama가 답변을 생성하는 동안 같은 메시지를 갱신합니다. 앞 2,000자까지 표시합니다. |
 | `/주소등록` | `/registrationurl` | `url` | **구현 중**입니다. 안내만 제공하며 주소 저장과 페이지 감시는 수행하지 않습니다. |
 
 - **거래**는 [마켓 목록](src/main/kotlin/com/DiscordBot/KotlinDiscordBot/coin/util/Market.kt)에 있는 한글 이름과 양의 정수 수량을 받습니다. 같은 이름이 여러 마켓에 있으면 먼저 선언한 항목을 선택합니다.
 - **PUBG**의 `playerid`에는 게임에서 쓰는 이름을 입력합니다. 등록 단계에서는 계정 소유권을 확인하지 않습니다. 두 조회 명령은 매치 목록의 첫 경기를 기준으로 팀 순위, 처치 수와 피해량을 채널에 표시합니다.
-- **AI 질문**은 외부 모델 API에 전달되며 답변은 채널에 표시됩니다. 질문에 개인정보나 인증 정보를 넣지 마세요. 기본 모델이 HTTP 503을 반환하면 대체 모델을 한 번 호출하며 두 시도에 합쳐 30초의 제한을 둡니다.
+- **AI 질문**은 선택한 모델에 전달되며 답변은 채널에 표시됩니다. 질문에 개인정보나 인증 정보를 넣지 마세요. `/제미나이질문`은 기본 모델이 HTTP 503을 반환하면 대체 모델을 한 번 호출하며 두 시도에 합쳐 30초의 제한을 둡니다.
+
+### Ollama로 PUBG 전적 묻기
+
+`/올라마질문`의 `prompt`에 `ExamplePlayer의 배그 최근 경기 순위, 킬, 피해량을 알려줘`처럼 입력합니다. `ExamplePlayer`는 실제 Steam PUBG 닉네임으로 바꾸고 대소문자를 그대로 적으세요.
+
+모델이 `get_pubg_match` 도구를 호출하면 봇이 PUBG API에서 최근 한 경기의 팀 순위와 해당 플레이어의 처치 수, 피해량을 조회합니다. 도구 호출 여부는 모델에 따라 달라집니다. 직접 조회하려면 `/다른사용자검색`을 사용하세요.
+
+봇 한 인스턴스에서 `/올라마질문`은 두 건까지 동시에 처리합니다. 두 건이 진행 중이면 새 요청에 재시도를 안내합니다. 답변 스트림을 받는 시간은 최대 120초입니다.
 
 ## 로컬 실행
 
-[빌드 설정](build.gradle.kts)은 Java 21, Kotlin 2.2.21, Spring Boot 4.0.0-SNAPSHOT, JDA 6.4.1을 사용합니다. 빌드에는 저장소에 포함된 Gradle Wrapper를 사용합니다.
+[빌드 설정](build.gradle.kts)은 Java 21, Kotlin 2.2.21, Spring Boot 4.0.10, Spring AI 2.1.0, JDA 6.4.1을 사용합니다. 빌드에는 저장소에 포함된 Gradle Wrapper를 사용합니다.
 
 ### 1. 준비
 
 - JDK 21과 PostgreSQL을 준비합니다. 이 저장소에는 초기 스키마 마이그레이션이 포함되어 있지 않습니다.
+- `/올라마질문`을 사용하려면 봇에서 접근할 수 있는 Ollama 서버에 도구 호출을 지원하는 모델을 준비합니다. 봇은 일반 질문에도 PUBG 도구 정보를 함께 전달합니다.
 - Discord 개발자 포털에서 봇을 준비하고 대상 서버에 초대합니다. [JdaConfig](src/main/kotlin/com/DiscordBot/KotlinDiscordBot/config/JdaConfig.kt)는 `GUILD_MEMBERS`와 `GUILD_VOICE_STATES`를 요청합니다. 봇 설정에서 Server Members Intent를 확인하세요.
 - 저장소 루트에서 아래 명령으로 로컬 설정을 만듭니다. 기존 파일은 유지됩니다.
 
@@ -60,6 +70,8 @@ cp -n src/main/resources/application.yaml.example src/main/resources/application
 | `DDL_AUTO` | 기본값 `validate`는 기존 스키마를 검사합니다. 빈 개발 DB에서 최초 생성이 필요하면 **별도로 만든 로컬 DB에만** `update`를 적용하고 생성 후 `validate`로 되돌립니다. |
 | `PUBG_API_KEY` | PUBG 전적 조회에 사용합니다. |
 | `GEMMA_API_KEY`, `GEMMA_BASE_URL` | 모델 호출에 사용하는 키와 API 기본 주소입니다. 주소는 설정 예제의 기본값을 사용할 수 있습니다. |
+| `SPRING_AI_OLLAMA_BASEURL` | Spring AI가 연결할 Ollama 서버 주소입니다. 기본값은 `http://localhost:11434`입니다. 봇을 컨테이너에서 실행하면 `localhost`는 봇 컨테이너를 가리킵니다. |
+| `SPRING_AI_OLLAMA_CHAT_MODEL` | Ollama 서버에 설치한 모델 이름을 태그까지 지정합니다. 서버에서 `ollama list`로 확인할 수 있습니다. |
 
 ### 3. 빌드와 기동
 
@@ -80,3 +92,6 @@ sh gradlew bootRun
 | [WealthUpdateScheduler](src/main/kotlin/com/DiscordBot/KotlinDiscordBot/money/WealthUpdateScheduler.kt) | 중복 종목을 제거해 시세를 한 번에 조회하고 현금과 보유 자산을 합산합니다. |
 | [PubgUtils](src/main/kotlin/com/DiscordBot/KotlinDiscordBot/pubg/utils/PubgUtils.kt) | 참가자 ID로 팀과 개인 기록을 연결해 팀 전적을 구성합니다. |
 | [GemmaService](src/main/kotlin/com/DiscordBot/KotlinDiscordBot/gemma/service/GemmaService.kt) | 모델 호출과 대체 모델 전환, 답변 추출 및 단계별 시간 측정을 처리합니다. |
+| [AskOllamaCommand](src/main/kotlin/com/DiscordBot/KotlinDiscordBot/ollama/command/AskOllamaCommand.kt) | 동시 요청 수를 제한하고 답변 조각을 모아 Discord 원본 메시지를 갱신합니다. |
+| [OllamaService](src/main/kotlin/com/DiscordBot/KotlinDiscordBot/ollama/service/OllamaService.kt) | Spring AI의 `ChatClient.Builder`로 클라이언트를 만들고 질문과 조회 도구를 전달해 답변을 `Flow<String>`으로 받습니다. |
+| [PubgTools](src/main/kotlin/com/DiscordBot/KotlinDiscordBot/ollama/tools/pubg/PubgTools.kt) | 닉네임을 검증하고 `PubgService`가 조회한 팀 기록에서 해당 플레이어의 전적을 추려 모델에 전달합니다. |
